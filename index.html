@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nervous System Dysregulation Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c2b3a;
+    --bg: #0f1923;
+    --surface: #1a2735;
+    --surface2: #212f3d;
+    --border: #2e3f52;
+    --teal: #5ba8c4;
+    --teal-light: #8fc5d8;
+    --amber: #c48040;
+    --amber-light: #e0aa72;
+    --sage: #7aaa8e;
+    --muted: #7a91a4;
+    --text: #d8e4ec;
+    --text-dim: #8fa5b8;
+    --radius: 14px;
+    --selected: #5ba8c4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(160deg, #0f1923 0%, #162231 100%);
+    padding: 52px 32px 44px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 15% 0%, rgba(91,168,196,0.12) 0%, transparent 55%),
+                radial-gradient(ellipse at 88% 100%, rgba(196,128,64,0.1) 0%, transparent 50%);
+  }
+  .header-inner { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4.5vw, 34px);
+    font-weight: 400;
+    line-height: 1.28;
+    color: #edf3f7;
+    margin-bottom: 16px;
+  }
+  .header h1 em { font-style: italic; color: var(--teal-light); }
+  .header-note {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* ── SCALE KEY ── */
+  .scale-key {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 18px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .key-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+  .key-dot {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--text-dim); font-weight: 500;
+  }
+  .key-sep { color: var(--border); margin: 0 4px; }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    background: var(--surface);
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── FORM SCREEN ── */
+  #form-screen { max-width: 720px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    margin: 40px 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 11px; font-weight: 500;
+    color: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #c8dce8;
+    line-height: 1.2;
+  }
+  .section-title em { font-style: italic; color: var(--teal-light); }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px 20px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: rgba(91,168,196,0.3); }
+  .q-text {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .q-subtext {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: -10px;
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+
+  /* ── SCALE ── */
+  .scale-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    padding: 0 2px;
+  }
+  .scale-options {
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .scale-options button {
+    flex: 1;
+    height: 38px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .scale-options button:hover { border-color: var(--teal); color: var(--teal-light); }
+  .scale-options button.sel {
+    background: rgba(91,168,196,0.15);
+    border-color: var(--teal);
+    color: var(--teal-light);
+  }
+
+  /* ── EVENTS SECTION ── */
+  .events-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px 20px;
+    margin-bottom: 12px;
+  }
+  .events-card .q-text { margin-bottom: 14px; }
+  .events-note {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 500px) { .checkbox-grid { grid-template-columns: 1fr; } }
+  .cb-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .cb-item:hover { border-color: var(--teal); color: var(--text); }
+  .cb-item.checked {
+    background: rgba(91,168,196,0.12);
+    border-color: var(--teal);
+    color: var(--teal-light);
+  }
+  .cb-item input { display: none; }
+  .cb-box {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .cb-item.checked .cb-box {
+    background: var(--teal);
+    border-color: var(--teal);
+  }
+  .cb-box svg { display: none; }
+  .cb-item.checked .cb-box svg { display: block; }
+
+  .open-label {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .open-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .open-input:focus { border-color: var(--teal); }
+  .open-input::placeholder { color: var(--muted); }
+
+  /* ── SUBMIT ── */
+  .submit-wrap {
+    margin-top: 36px;
+    text-align: center;
+  }
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--teal) 0%, #4a9ab8 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-submit svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .error-msg {
+    display: none;
+    color: #e07a6a;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+
+  /* ── INTAKE SCREEN ── */
+  #intake-screen {
+    display: none;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 60px 24px;
+  }
+  .intake-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    text-align: center;
+  }
+  .intake-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: #edf3f7;
+    margin-bottom: 10px;
+  }
+  .intake-card h2 em { font-style: italic; color: var(--teal-light); }
+  .intake-sub {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+  .field-group { margin-bottom: 14px; text-align: left; }
+  .field-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    display: block;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .field-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--teal); }
+  .field-input::placeholder { color: var(--muted); }
+  .btn-intake {
+    width: 100%;
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--teal) 0%, #4a9ab8 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-intake:hover { opacity: 0.9; }
+  .btn-intake:disabled { opacity: 0.5; cursor: not-allowed; }
+  #intake-error {
+    display: none;
+    color: #e07a6a;
+    font-size: 12.5px;
+    margin-top: 10px;
+  }
+  #sending-msg {
+    display: none;
+    color: var(--teal-light);
+    font-size: 12.5px;
+    margin-top: 10px;
+  }
+  .privacy-note {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  /* ── CONFIRM SCREEN ── */
+  #confirm-screen {
+    display: none;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    text-align: center;
+  }
+  .confirm-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px 32px;
+  }
+  .confirm-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: rgba(91,168,196,0.12);
+    border: 1.5px solid rgba(91,168,196,0.3);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+  }
+  .confirm-icon svg { width: 26px; height: 26px; stroke: var(--teal-light); fill: none; stroke-width: 2; stroke-linecap: round; }
+  .confirm-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: #edf3f7;
+    margin-bottom: 12px;
+  }
+  .confirm-card h2 em { font-style: italic; color: var(--teal-light); }
+  .confirm-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+  .btn-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    background: var(--surface2);
+    color: var(--teal-light);
+    border: 1.5px solid rgba(91,168,196,0.3);
+    border-radius: 10px;
+    padding: 13px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-book:hover {
+    background: rgba(91,168,196,0.1);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .btn-book svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-inner">
+    <div class="eyebrow">Sycip Integrative Practice</div>
+    <h1>Nervous System<br><em>Dysregulation Assessment</em></h1>
+    <p class="header-note">This is not a diagnosis. It's a way of listening to what your body and nervous system have been trying to communicate. Your responses are shared only with the practitioner.</p>
+  </div>
+</div>
+
+<!-- ── SCALE KEY ── -->
+<div class="scale-key">
+  <div class="key-item"><div class="key-dot">0</div> Never</div>
+  <div class="key-sep">·</div>
+  <div class="key-item"><div class="key-dot">1</div> Rarely</div>
+  <div class="key-sep">·</div>
+  <div class="key-item"><div class="key-dot">2</div> Sometimes</div>
+  <div class="key-sep">·</div>
+  <div class="key-item"><div class="key-dot">3</div> Often</div>
+  <div class="key-sep">·</div>
+  <div class="key-item"><div class="key-dot">4</div> Almost always</div>
+</div>
+
+<!-- ── PROGRESS ── -->
+<div class="progress-bar-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--             FORM SCREEN               -->
+<!-- ══════════════════════════════════════ -->
+<div id="form-screen">
+
+  <!-- SECTION 1: PHYSICAL SYMPTOMS -->
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div class="section-title"><em>Physical</em> Symptoms</div>
+  </div>
+
+  <div class="q-card" data-q="1">
+    <div class="q-text">Do you experience heart palpitations, a racing heart, or a pounding sensation in your chest — even when you haven't been physically active?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q1"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="2">
+    <div class="q-text">Do you experience unexplained fatigue — feeling depleted even after rest, or exhausted by activities that didn't used to tire you?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q2"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="3">
+    <div class="q-text">Do you notice tension, tightness, or pain in your neck, shoulders, jaw, or chest that seems to accumulate during stressful periods?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q3"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="4">
+    <div class="q-text">Do you experience digestive symptoms — nausea, bloating, cramping, or changes in bowel habits — that seem to worsen when you're under stress?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q4"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="5">
+    <div class="q-text">Do you have difficulty regulating your body temperature — getting cold easily, sweating unexpectedly, or feeling hot and flushed without obvious cause?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q5"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="6">
+    <div class="q-text">Do you experience headaches, brain fog, or difficulty concentrating — a sense that your mind feels heavy or hard to access?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q6"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="7">
+    <div class="q-text">Do you notice changes in your breathing — shallow breath, holding your breath without realizing it, or a feeling of not being able to get a full breath?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q7"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: SLEEP -->
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div class="section-title"><em>Sleep</em> Patterns</div>
+  </div>
+
+  <div class="q-card" data-q="8">
+    <div class="q-text">Do you have difficulty falling asleep — lying awake with thoughts running, or unable to quiet your body even when you're tired?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q8"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="9">
+    <div class="q-text">Do you wake up in the middle of the night — between 2am and 4am especially — and have trouble returning to sleep?</div>
+    <div class="q-subtext">This window is associated with cortisol shifts and nervous system activation</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q9"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="10">
+    <div class="q-text">Do you wake up feeling unrefreshed — as though your sleep didn't restore you — even after a full night?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q10"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="11">
+    <div class="q-text">Do you experience racing thoughts at bedtime, replay events from the day, or feel a sense of alertness that arrives right when you want to wind down?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q11"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="12">
+    <div class="q-text">Are you sensitive to light, sound, or temperature when trying to sleep — or do small disruptions wake you fully?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q12"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: EMOTIONAL & BEHAVIORAL -->
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div class="section-title"><em>Emotional</em> & Behavioral Signals</div>
+  </div>
+
+  <div class="q-card" data-q="13">
+    <div class="q-text">Do you find yourself in a state of low-grade irritability, impatience, or a short fuse — reacting more strongly than the situation seems to warrant?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q13"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="14">
+    <div class="q-text">Do you notice yourself scanning for what might go wrong — a background hum of alertness or dread, even in relatively safe situations?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q14"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="15">
+    <div class="q-text">After a stressful interaction, conflict, or demand, how difficult is it for you to return to a calm baseline? Does it take hours, or longer?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>I recover easily</span><span>Very difficult</span></div>
+      <div class="scale-options" id="q15"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="16">
+    <div class="q-text">Do you experience periods of emotional shutdown, numbness, or withdrawal — a sense of going flat or disconnecting from what's around you?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q16"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="17">
+    <div class="q-text">Do you feel overwhelmed by your to-do list, decisions, or the demands of daily life in a way that feels disproportionate to what's actually being asked of you?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q17"></div>
+    </div>
+  </div>
+
+  <div class="q-card" data-q="18">
+    <div class="q-text">Do you find it difficult to feel present — a sense of being elsewhere, watching yourself from a distance, or going through the motions?</div>
+    <div class="scale-wrap">
+      <div class="scale-labels"><span>Never</span><span>Almost always</span></div>
+      <div class="scale-options" id="q18"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: RECENT LIFE EVENTS -->
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div class="section-title"><em>Recent</em> Life Events</div>
+  </div>
+
+  <div class="events-card">
+    <div class="q-text">In the past 12 months, have any of the following been present in your life?</div>
+    <div class="events-note">Select all that apply — these help the practitioner understand the context behind your patterns.</div>
+
+    <div class="checkbox-grid" id="events-grid">
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Loss or grief
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Relationship rupture or conflict
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Major life transition
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Work or career stress
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Financial pressure
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Health diagnosis (self or family)
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Caregiver responsibilities
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Trauma or threatening event
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Prolonged social isolation
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Sleep deprivation (ongoing)
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        Spiritual crisis or faith disruption
+      </label>
+      <label class="cb-item" onclick="toggleCb(this)">
+        <span class="cb-box"><svg viewBox="0 0 12 12" width="10"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        None of the above
+      </label>
+    </div>
+
+    <label class="open-label">Is there anything else you'd like the practitioner to know about what brought you here? <span style="color:var(--muted)">(optional)</span></label>
+    <textarea class="open-input" id="open-context" placeholder="Share as little or as much as feels right…"></textarea>
+  </div>
+
+  <!-- TRIGGER QUESTIONS -->
+  <div class="section-header">
+    <div class="section-num">5</div>
+    <div class="section-title"><em>Your</em> Triggers</div>
+  </div>
+
+  <div class="events-card">
+    <div class="q-text">At work or professionally, what is one main trigger you notice affecting your nervous system?</div>
+    <div class="events-note">You are welcome to share more than one.</div>
+    <textarea class="open-input" id="trigger-work" placeholder="Describe what tends to set things off for you in professional contexts..." style="min-height:90px;"></textarea>
+    <div id="trigger-work-error" style="display:none;color:#e07a6a;font-size:12px;margin-top:6px;">Please share at least one professional trigger before continuing.</div>
+  </div>
+
+  <div class="events-card" style="margin-top:10px;">
+    <div class="q-text">In your personal life, what is one main trigger you struggle with?</div>
+    <div class="events-note">You are welcome to share more than one.</div>
+    <textarea class="open-input" id="trigger-personal" placeholder="Describe what tends to set things off for you in personal or relational contexts..." style="min-height:90px;"></textarea>
+    <div id="trigger-personal-error" style="display:none;color:#e07a6a;font-size:12px;margin-top:6px;">Please share at least one personal trigger before continuing.</div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-wrap">
+    <button class="btn-submit" onclick="goToIntake()">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Continue to submit
+    </button>
+    <div class="error-msg" id="error-msg">Please answer all questions and fill in both trigger fields before continuing.</div>
+  </div>
+
+</div><!-- /form-screen -->
+
+<!-- ══════════════════════════════════════ -->
+<!--            INTAKE SCREEN              -->
+<!-- ══════════════════════════════════════ -->
+<div id="intake-screen">
+  <div class="intake-card">
+    <h2>Almost there — <em>one last step</em></h2>
+    <p class="intake-sub">Your responses are ready to send. Enter your name and email so the practitioner can follow up with you personally.</p>
+
+    <div class="field-group">
+      <label class="field-label">Your name</label>
+      <input class="field-input" type="text" id="intake-name" placeholder="First and last name">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Email address</label>
+      <input class="field-input" type="email" id="intake-email" placeholder="you@example.com">
+    </div>
+
+    <button class="btn-intake" id="intake-btn" onclick="handleSubmit()">Send my responses</button>
+    <div id="intake-error">Please enter a valid name and email address.</div>
+    <div id="sending-msg">Sending your responses…</div>
+
+    <p class="privacy-note">Your scores are sent directly to the practitioner — you won't see them here. The practitioner will review and follow up with you after your session.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--           CONFIRM SCREEN              -->
+<!-- ══════════════════════════════════════ -->
+<div id="confirm-screen">
+  <div class="confirm-card">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    </div>
+    <h2>Your responses have<br><em>been received</em></h2>
+    <p>Thank you for taking the time to complete this. What you've shared gives the practitioner a much clearer picture of what your nervous system has been navigating.</p>
+    <p>Rinka will review your assessment before your session. You don't need to do anything else to prepare.</p>
+    <a class="btn-book" href="https://tidycal.com/rinkasycip" target="_blank">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Book a Scoping Session
+    </a>
+  </div>
+</div>
+
+<script>
+  const FORMSPREE_URL = 'https://formspree.io/f/xwvwoell';
+  const TOTAL_QS = 18;
+
+  // ── Build scale buttons ──
+  const labels = ['0','1','2','3','4'];
+  for (let i = 1; i <= TOTAL_QS; i++) {
+    const wrap = document.getElementById('q' + i);
+    if (!wrap) continue;
+    labels.forEach(val => {
+      const btn = document.createElement('button');
+      btn.textContent = val;
+      btn.dataset.val = val;
+      btn.onclick = () => selectOption(wrap, btn);
+      wrap.appendChild(btn);
+    });
+  }
+
+  function selectOption(wrap, btn) {
+    wrap.querySelectorAll('button').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    const card = wrap.closest('.q-card');
+    if (card) card.classList.add('answered');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let answered = 0;
+    for (let i = 1; i <= TOTAL_QS; i++) {
+      const wrap = document.getElementById('q' + i);
+      if (wrap && wrap.querySelector('.sel')) answered++;
+    }
+    document.getElementById('progress-fill').style.width = ((answered / TOTAL_QS) * 100) + '%';
+  }
+
+  function toggleCb(el) {
+    el.classList.toggle('checked');
+  }
+
+  function computeScores() {
+    let physical = 0, sleep = 0, emotional = 0;
+    // Physical: q1–q7
+    for (let i = 1; i <= 7; i++) {
+      const wrap = document.getElementById('q' + i);
+      const sel = wrap ? wrap.querySelector('.sel') : null;
+      physical += sel ? parseInt(sel.dataset.val) : 0;
+    }
+    // Sleep: q8–q12
+    for (let i = 8; i <= 12; i++) {
+      const wrap = document.getElementById('q' + i);
+      const sel = wrap ? wrap.querySelector('.sel') : null;
+      sleep += sel ? parseInt(sel.dataset.val) : 0;
+    }
+    // Emotional: q13–q18
+    for (let i = 13; i <= 18; i++) {
+      const wrap = document.getElementById('q' + i);
+      const sel = wrap ? wrap.querySelector('.sel') : null;
+      emotional += sel ? parseInt(sel.dataset.val) : 0;
+    }
+    const overall = physical + sleep + emotional;
+    return { physical, sleep, emotional, overall };
+  }
+
+  function getLabel(score, max) {
+    const pct = score / max;
+    if (pct <= 0.15) return 'Minimal dysregulation pattern';
+    if (pct <= 0.35) return 'Mild dysregulation pattern';
+    if (pct <= 0.55) return 'Moderate dysregulation pattern';
+    if (pct <= 0.75) return 'Significant dysregulation pattern';
+    return 'Severe dysregulation pattern';
+  }
+
+  function getCheckedEvents() {
+    const checked = [];
+    document.querySelectorAll('#events-grid .cb-item.checked').forEach(el => {
+      checked.push(el.textContent.trim());
+    });
+    return checked.length > 0 ? checked.join(', ') : 'None selected';
+  }
+
+  function goToIntake() {
+    // Validate all 18 questions answered
+    for (let i = 1; i <= TOTAL_QS; i++) {
+      const wrap = document.getElementById('q' + i);
+      if (!wrap || !wrap.querySelector('.sel')) {
+        document.getElementById('error-msg').style.display = 'block';
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+    // Validate trigger fields
+    const trigWork = document.getElementById('trigger-work').value.trim();
+    const trigPersonal = document.getElementById('trigger-personal').value.trim();
+    let triggerError = false;
+    if (!trigWork) {
+      document.getElementById('trigger-work-error').style.display = 'block';
+      document.getElementById('trigger-work').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      triggerError = true;
+    } else {
+      document.getElementById('trigger-work-error').style.display = 'none';
+    }
+    if (!trigPersonal) {
+      document.getElementById('trigger-personal-error').style.display = 'block';
+      if (!triggerError) document.getElementById('trigger-personal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      triggerError = true;
+    } else {
+      document.getElementById('trigger-personal-error').style.display = 'none';
+    }
+    if (triggerError) return;
+
+    document.getElementById('error-msg').style.display = 'none';
+    document.getElementById('form-screen').style.display = 'none';
+    document.getElementById('intake-screen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleSubmit() {
+    const name = document.getElementById('intake-name').value.trim();
+    const email = document.getElementById('intake-email').value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!name || !emailOk) {
+      document.getElementById('intake-error').style.display = 'block';
+      return;
+    }
+    document.getElementById('intake-error').style.display = 'none';
+
+    const s = computeScores();
+    const events = getCheckedEvents();
+    const trigWork = document.getElementById('trigger-work').value.trim();
+    const trigPersonal = document.getElementById('trigger-personal').value.trim();
+    const openText = document.getElementById('open-context').value.trim();
+
+    document.getElementById('intake-btn').disabled = true;
+    document.getElementById('sending-msg').style.display = 'block';
+
+    // Hidden iframe POST (CORS-safe Formspree)
+    const iframeEl = document.createElement('iframe');
+    iframeEl.name = '_fs_target';
+    iframeEl.style.display = 'none';
+    document.body.appendChild(iframeEl);
+
+    const formEl = document.createElement('form');
+    formEl.method = 'POST';
+    formEl.action = FORMSPREE_URL;
+    formEl.target = '_fs_target';
+    formEl.style.display = 'none';
+
+    const fields = {
+      name,
+      email,
+      _replyto: email,
+      _to: 'rinka.sycip@gmail.com',
+      _subject: `Nervous System Assessment — ${name}`,
+      physical_score: `${s.physical} / 28 — ${getLabel(s.physical, 28)}`,
+      sleep_score: `${s.sleep} / 20 — ${getLabel(s.sleep, 20)}`,
+      emotional_score: `${s.emotional} / 24 — ${getLabel(s.emotional, 24)}`,
+      overall_score: `${s.overall} / 72 — ${getLabel(s.overall, 72)}`,
+      recent_events: events,
+      trigger_professional: trigWork,
+      trigger_personal: trigPersonal,
+      additional_context: openText || '(not provided)',
+    };
+
+    // Also include individual question responses
+    for (let i = 1; i <= TOTAL_QS; i++) {
+      const wrap = document.getElementById('q' + i);
+      const sel = wrap ? wrap.querySelector('.sel') : null;
+      fields[`q${i}`] = sel ? sel.dataset.val : '0';
+    }
+
+    Object.entries(fields).forEach(([k, v]) => {
+      const inp = document.createElement('input');
+      inp.type = 'hidden'; inp.name = k; inp.value = v;
+      formEl.appendChild(inp);
+    });
+
+    document.body.appendChild(formEl);
+    formEl.submit();
+
+    setTimeout(() => {
+      document.getElementById('intake-screen').style.display = 'none';
+      document.getElementById('confirm-screen').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 800);
+  }
+</script>
+</body>
+</html>
